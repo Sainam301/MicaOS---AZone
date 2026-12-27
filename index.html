@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MicaOS 2 — For Android Beta</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lightweight QR Code Generator (qrcodejs) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+          colors: {
+            cream: '#f7f2ea',
+            olive: {
+              light: '#9ea587',
+              mid: '#767f5b',
+              dark: '#4d5832',
+              deep: '#3f4a27',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Custom Animations & Glassmorphism Styles */
+    :root {
+      --hairline: rgba(0, 0, 0, 0.45);
+      --hairline-soft: rgba(0, 0, 0, 0.25);
+    }
+
+    body {
+      background-color: #ffffff;
+      color: #111111;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Section Frame with generous breathing room */
+    .mica-section {
+      position: relative;
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Floating Organic Backdrop Container (recreates image 170.png) */
+    .backdrop-stage {
+      position: absolute;
+      inset: 4% 4% 4% 4%;
+      border-radius: 3.5rem;
+      background: linear-gradient(135deg, #fbf7f0 0%, #f5efe4 55%, #f0e8da 100%);
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+      box-shadow: 0 24px 80px -20px rgba(77, 88, 50, 0.08);
+    }
+
+    .backdrop-blob {
+      position: absolute;
+      filter: blur(48px);
+      will-change: transform;
+      opacity: 0.9;
+    }
+
+    .blob-left {
+      width: 34%;
+      height: 70%;
+      left: 6%;
+      bottom: -14%;
+      border-radius: 58% 42% 38% 62% / 55% 45% 55% 45%;
+      background: radial-gradient(circle at 40% 40%, #8b9474 0%, #58633b 60%, #3f4926 100%);
+      animation: floatBlobLeft 14s ease-in-out infinite;
+    }
+
+    .blob-center {
+      width: 44%;
+      height: 92%;
+      left: 28%;
+      top: 12%;
+      border-radius: 52% 48% 40% 60% / 65% 60% 40% 35%;
+      background: radial-gradient(circle at 50% 30%, #9fa688 0%, #8d9575 50%, #7d8663 100%);
+      opacity: 0.78;
+      animation: floatBlobCenter 18s ease-in-out infinite;
+    }
+
+    .blob-right {
+      width: 28%;
+      height: 95%;
+      right: -2%;
+      top: -8%;
+      border-radius: 62% 38% 44% 56% / 50% 35% 65% 50%;
+      background: radial-gradient(circle at 45% 35%, #6d784e 0%, #4d5832 65%, #374021 100%);
+      animation: floatBlobRight 16s ease-in-out infinite;
+    }
+
+    @keyframes floatBlobLeft {
+      0%, 100% { transform: translate(0, 0) rotate(-6deg) scale(1); }
+      50% { transform: translate(18px, -22px) rotate(-2deg) scale(1.04); }
+    }
+
+    @keyframes floatBlobCenter {
+      0%, 100% { transform: translate(0, 0) rotate(2deg) scale(1); }
+      50% { transform: translate(-14px, 16px) rotate(-2deg) scale(1.03); }
+    }
+
+    @keyframes floatBlobRight {
+      0%, 100% { transform: translate(0, 0) rotate(4deg) scale(1); }
+      50% { transform: translate(-20px, 24px) rotate(8deg) scale(1.05); }
+    }
+
+    /* Hairline Border & Frosted Glass Surfaces */
+    .hairline {
+      border: 1px solid var(--hairline);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--hairline);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.35s ease,
+                  box-shadow 0.35s ease;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-6px);
+      background: rgba(255, 255, 255, 0.36);
+      box-shadow: 0 20px 40px -15px rgba(45, 55, 25, 0.16);
+    }
+
+    .glass-panel-right {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.52) 0%, rgba(235, 232, 224, 0.48) 60%, rgba(165, 173, 145, 0.32) 100%);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--hairline);
+    }
+
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline);
+      transition: all 0.25s ease;
+    }
+
+    .glass-pill:hover {
+      background: rgba(255, 255, 255, 0.55);
+      transform: translateY(-2px);
+    }
+
+    /* Circular Download Icon Button */
+    .download-circle-btn {
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--hairline);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.3s ease,
+                  box-shadow 0.3s ease;
+    }
+
+    .download-circle-btn:hover {
+      transform: scale(1.06);
+      background: rgba(255, 255, 255, 0.42);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.18);
+    }
+
+    .download-circle-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Scroll Indicator Bounce */
+    @keyframes scrollDotBounce {
+      0%, 100% { transform: translateY(0); opacity: 0.7; }
+      50% { transform: translateY(22px); opacity: 1; }
+    }
+
+    .scroll-dot {
+      animation: scrollDotBounce 2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    }
+
+    /* Download Icon Active Pulse */
+    @keyframes downloadBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(6px); }
+    }
+
+    .is-downloading .dl-arrow {
+      animation: downloadBounce 0.9s ease-in-out infinite;
+    }
+
+    /* Scroll Reveal Animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+
+    /* Stepper Progress Line Transition */
+    .step-line-fill {
+      transition: height 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* QR Code Canvas/Img crisp styling */
+    #qrcode img,
+    #qrcode canvas {
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+
+    /* Mobile backdrop radius adjustment */
+    @media (max-width: 768px) {
+      .backdrop-stage {
+        inset: 2% 3% 2% 3%;
+        border-radius: 2rem;
+      }
+      .blob-left { width: 65%; left: -10%; }
+      .blob-center { width: 75%; left: 15%; }
+      .blob-right { width: 55%; right: -12%; }
+    }
+  </style>
+</head>
+
+<body class="font-sans antialiased selection:bg-olive-mid/30 selection:text-black">
+
+  <!-- Hidden anchor for forced download -->
+  <a
+    id="hiddenDownloadLink"
+    href="https://github.com/Sainam301/MicaOS---AZone/releases/download/Main/MCS2.0.apk"
+    download="MCS2.0.apk"
+    class="hidden"
+    rel="noopener noreferrer"
+  >Download MCS2.0.apk</a>
+
+  <!-- Toast notification for copy feedback -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-black/85 text-white text-sm font-medium backdrop-blur-md shadow-xl opacity-0 pointer-events-none translate-y-4 transition-all duration-300"
+  >
+    Copied to clipboard!
+  </div>
+
+  <!-- =========================================================
+       SECTION 1: HERO ('MicaOS 2')
+  ========================================================== -->
+  <section id="hero" class="mica-section px-6 py-12">
+    <!-- Blurred Organic Backdrop -->
+    <div class="backdrop-stage" aria-hidden="true">
+      <div class="backdrop-blob blob-left"></div>
+      <div class="backdrop-blob blob-center"></div>
+      <div class="backdrop-blob blob-right"></div>
+    </div>
+
+    <div class="relative z-10 max-w-4xl mx-auto text-center flex flex-col items-center justify-center min-h-[82vh]">
+      <!-- Main Heading -->
+      <div class="reveal visible">
+        <h1 class="text-6xl sm:text-7xl md:text-8xl lg:text-[6.25rem] font-normal tracking-[-0.03em] leading-[1.02] text-black">
+          MicaOS 2
+        </h1>
+        <p class="mt-2 text-2xl sm:text-3xl md:text-4xl font-normal tracking-[-0.01em] text-black/90">
+          For Android
+        </p>
+        <p class="mt-1 text-base sm:text-lg font-medium tracking-wide text-black/75">
+          Beta
+        </p>
+      </div>
+
+      <!-- Centered Circular Download Button -->
+      <div class="mt-12 sm:mt-16 reveal visible reveal-delay-1">
+        <button
+          type="button"
+          onclick="triggerDownloadFlow()"
+          aria-label="Download MicaOS 2 Beta APK"
+          class="download-circle-btn w-24 h-24 sm:w-28 sm:h-28 rounded-full flex items-center justify-center mx-auto group cursor-pointer"
+        >
+          <svg
+            class="w-10 h-10 sm:w-12 sm:h-12 text-black transition-transform duration-300 group-hover:translate-y-1"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.35"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 3v12" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Scroll Down Pill & Animated Indicator -->
+      <div class="mt-6 flex flex-col items-center gap-3 reveal visible reveal-delay-2">
+        <a
+          href="#whats-new"
+          class="glass-pill px-5 py-1.5 rounded-full text-xs sm:text-sm font-medium text-black/80 cursor-pointer"
+        >
+          Scroll Down to see more
+        </a>
+
+        <a
+          href="#whats-new"
+          aria-label="Scroll to What's New"
+          class="w-7 h-14 rounded-full border border-black/50 flex justify-center pt-1.5 hover:border-black transition-colors"
+        >
+          <span class="w-4 h-4 rounded-full border border-black/60 scroll-dot"></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 2: WHAT'S NEW ('MicaOS 2 Beta')
+  ========================================================== -->
+  <section id="whats-new" class="mica-section px-6 py-16">
+    <!-- Blurred Organic Backdrop -->
+    <div class="backdrop-stage" aria-hidden="true">
+      <div class="backdrop-blob blob-left"></div>
+      <div class="backdrop-blob blob-center"></div>
+      <div class="backdrop-blob blob-right"></div>
+    </div>
+
+    <div class="relative z-10 w-full max-w-5xl mx-auto flex flex-col items-center">
+      <!-- Compact Top Header Bar -->
+      <div class="flex items-center justify-center gap-4 mb-6 reveal">
+        <span class="text-sm sm:text-base font-medium text-black/85 tracking-tight">MicaOS 2 Beta</span>
+        <button
+          type="button"
+          onclick="triggerDownloadFlow()"
+          aria-label="Download MicaOS 2 Beta"
+          class="download-circle-btn w-9 h-9 rounded-full flex items-center justify-center cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Section Heading -->
+      <h2 class="text-5xl sm:text-6xl md:text-7xl font-normal tracking-[-0.03em] text-black text-center mb-12 sm:mb-14 reveal">
+        Whats new?
+      </h2>
+
+      <!-- 3-Column Feature Cards Grid -->
+      <div class="w-full grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- Column 1: Vibrant Visual / Theme -->
+        <div class="flex flex-col gap-3.5 reveal reveal-delay-1">
+          <div class="glass-card rounded-3xl md:rounded-l-[2.25rem] md:rounded-r-none p-7 sm:p-8 flex-1 min-h-[210px] flex flex-col justify-start">
+            <h3 class="text-lg sm:text-xl font-semibold text-black mb-2">Vibrant Visual</h3>
+            <p class="text-sm sm:text-base text-black/80 leading-relaxed">
+              Beautiful scene of blur and visual look of ecosystem
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="highlightTag('Theme')"
+            class="glass-pill w-full py-3.5 px-6 rounded-full md:rounded-l-full md:rounded-r-none text-center text-sm sm:text-base font-semibold text-black cursor-pointer"
+          >
+            Theme
+          </button>
+        </div>
+
+        <!-- Column 2: Redesigned Ecosystem / Customization -->
+        <div class="flex flex-col gap-3.5 reveal reveal-delay-2">
+          <div class="glass-card rounded-3xl md:rounded-none p-7 sm:p-8 flex-1 min-h-[210px] flex flex-col justify-start">
+            <h3 class="text-lg sm:text-xl font-semibold text-black mb-2">Redesigned Ecosystem</h3>
+            <p class="text-sm sm:text-base text-black/80 leading-relaxed">
+              This year we redesigned the whole ecosystem
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="highlightTag('Customization')"
+            class="glass-pill w-full py-3.5 px-6 rounded-full md:rounded-none text-center text-sm sm:text-base font-semibold text-black cursor-pointer"
+          >
+            Customization
+          </button>
+        </div>
+
+        <!-- Column 3: BiriAI / Animation -->
+        <div class="flex flex-col gap-3.5 reveal reveal-delay-3">
+          <div class="glass-card rounded-3xl md:rounded-r-[2.25rem] md:rounded-l-none p-7 sm:p-8 flex-1 min-h-[210px] flex flex-col justify-start">
+            <h3 class="text-lg sm:text-xl font-semibold text-black mb-2">BiriAI</h3>
+            <p class="text-sm sm:text-base text-black/80 leading-relaxed">
+              Recommended App, Day brief,
+            </p>
+            <p class="mt-4 text-sm sm:text-base text-black/80 leading-relaxed">
+              And a helper for every user
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="highlightTag('Animation')"
+            class="glass-pill w-full py-3.5 px-6 rounded-full md:rounded-r-full md:rounded-l-none text-center text-sm sm:text-base font-semibold text-black cursor-pointer"
+          >
+            Animation
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 3: COMPATIBILITY ('Will My device run?')
+  ========================================================== -->
+  <section id="compatibility" class="mica-section bg-white px-6 py-20">
+    <div class="relative z-10 w-full max-w-5xl mx-auto">
+      <!-- Compact Top Header Bar -->
+      <div class="flex items-center justify-center gap-4 mb-6 reveal">
+        <span class="text-sm sm:text-base font-medium text-black/85 tracking-tight">MicaOS 2 Beta</span>
+        <button
+          type="button"
+          onclick="triggerDownloadFlow()"
+          aria-label="Download MicaOS 2 Beta"
+          class="download-circle-btn w-9 h-9 rounded-full flex items-center justify-center cursor-pointer bg-white"
+        >
+          <svg class="w-4 h-4 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Heading -->
+      <h2 class="text-4xl sm:text-5xl font-normal tracking-[-0.02em] text-black text-center mb-14 sm:mb-16 reveal">
+        Will My device run?
+      </h2>
+
+      <!-- Asymmetric 2-Column Layout matching mockup -->
+      <div class="flex flex-col gap-12 sm:gap-16">
+        <!-- Left Column: Minimum -->
+        <div class="w-full md:w-3/4 lg:w-2/3 reveal reveal-delay-1">
+          <div class="mb-3">
+            <h3 class="text-sm font-semibold uppercase tracking-wider text-black/60">Minimum</h3>
+            <p class="text-base font-medium text-black mt-1">Android 13</p>
+          </div>
+          <ul class="space-y-2.5 text-sm sm:text-[15px] text-black/90 leading-relaxed pl-5 list-disc">
+            <li>
+              <strong class="font-semibold text-black">Qualcomm Snapdragon:</strong>
+              Snapdragon 662 / 665 or Snapdragon 680 (Adreno 610 GPU)
+            </li>
+            <li>
+              <strong class="font-semibold text-black">MediaTek:</strong>
+              Helio G85 or Helio G88 (Mali-G52 MC2 GPU)
+            </li>
+            <li>
+              <strong class="font-semibold text-black">RAM:</strong>
+              4 GB
+            </li>
+          </ul>
+        </div>
+
+        <!-- Right Column: Recommended / Latest Android Version -->
+        <div class="w-full md:w-4/5 lg:w-3/4 md:ml-auto md:text-right reveal reveal-delay-2">
+          <div class="mb-3">
+            <h3 class="text-sm font-semibold uppercase tracking-wider text-black/60">Recommended</h3>
+            <p class="text-base font-medium text-black mt-1">Latest Android Version</p>
+          </div>
+          <ul class="space-y-2.5 text-sm sm:text-[15px] text-black/90 leading-relaxed md:list-none list-disc pl-5 md:pl-0">
+            <li>
+              <span class="hidden md:inline text-black/40 mr-1.5">&bull;</span>
+              <strong class="font-semibold text-black">Qualcomm Snapdragon:</strong>
+              Snapdragon 695 5G or Snapdragon 750G (Adreno 619 GPU)
+            </li>
+            <li>
+              <span class="hidden md:inline text-black/40 mr-1.5">&bull;</span>
+              <strong class="font-semibold text-black">MediaTek:</strong>
+              Dimensity 700 / Dimensity 810 or Helio G99 (Mali-G57 MC2 GPU)
+            </li>
+            <li>
+              <span class="hidden md:inline text-black/40 mr-1.5">&bull;</span>
+              <strong class="font-semibold text-black">Samsung Exynos:</strong>
+              Exynos 1280 (Mali-G68 MP4 GPU)
+            </li>
+            <li>
+              <span class="hidden md:inline text-black/40 mr-1.5">&bull;</span>
+              <strong class="font-semibold text-black">RAM:</strong>
+              4 GB (6 GB recommended, as saveLayer calls for blurs increase offscreen texture memory usage)
+            </li>
+            <li>
+              <span class="hidden md:inline text-black/40 mr-1.5">&bull;</span>
+              <strong class="font-semibold text-black">Graphics API:</strong>
+              Vulkan 1.1+ support (crucial for Flutter's Impeller rendering engine to handle blurs efficiently)
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 4: DOWNLOAD & PRODUCT KEY
+  ========================================================== -->
+  <section id="download" class="mica-section px-6 py-16">
+    <!-- Blurred Organic Backdrop -->
+    <div class="backdrop-stage" aria-hidden="true">
+      <div class="backdrop-blob blob-left"></div>
+      <div class="backdrop-blob blob-center"></div>
+      <div class="backdrop-blob blob-right"></div>
+    </div>
+
+    <div class="relative z-10 w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-stretch">
+      <!-- Left Side: Interactive Download Stepper -->
+      <div class="lg:col-span-7 flex flex-col justify-center px-2 sm:px-6 md:px-10 py-6 reveal">
+        <!-- Large Minimalist Download Icon -->
+        <div class="mb-8 flex items-center gap-5">
+          <button
+            id="mainDownloadIconBtn"
+            type="button"
+            onclick="startDownloadSequence(true)"
+            aria-label="Start download"
+            class="group cursor-pointer focus:outline-none"
+          >
+            <svg
+              class="w-20 h-20 sm:w-24 sm:h-24 text-black transition-transform duration-300 group-hover:scale-105"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <g class="dl-arrow">
+                <path d="M12 3v12" />
+                <path d="m7 10 5 5 5-5" />
+              </g>
+              <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+            </svg>
+          </button>
+
+          <div class="hidden sm:block">
+            <p class="text-xs font-semibold uppercase tracking-widest text-black/50">Release Build</p>
+            <p class="text-base font-semibold text-black">MCS2.0.apk</p>
+            <p id="downloadStatusBadge" class="mt-1 inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-white/40 border border-black/15 text-black/75">
+              Ready to download
+            </p>
+          </div>
+        </div>
+
+        <!-- Vertical Timeline Stepper -->
+        <div class="relative pl-1 space-y-6">
+          <!-- Step 1 -->
+          <div id="step-0" class="stepper-item flex items-start gap-4 transition-all duration-300">
+            <div class="flex flex-col items-center">
+              <div class="step-dot w-3.5 h-3.5 rounded-full border-2 border-black/35 bg-white/40 transition-all duration-300 flex items-center justify-center"></div>
+              <div class="relative w-[2px] h-10 bg-black/20 mt-1.5 overflow-hidden rounded-full">
+                <div class="step-line-fill w-full h-0 bg-black"></div>
+              </div>
+            </div>
+            <div class="-mt-1">
+              <p class="step-title text-lg sm:text-xl font-normal text-black/70 transition-all duration-300">
+                Check the latest Version
+              </p>
+              <p class="text-xs font-medium text-black/60 mt-0.5">V.2.0 Beta</p>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div id="step-1" class="stepper-item flex items-start gap-4 transition-all duration-300">
+            <div class="flex flex-col items-center">
+              <div class="step-dot w-3.5 h-3.5 rounded-full border-2 border-black/35 bg-white/40 transition-all duration-300 flex items-center justify-center"></div>
+              <div class="relative w-[2px] h-10 bg-black/20 mt-1.5 overflow-hidden rounded-full">
+                <div class="step-line-fill w-full h-0 bg-black"></div>
+              </div>
+            </div>
+            <div class="-mt-1">
+              <p class="step-title text-lg sm:text-xl font-normal text-black/70 transition-all duration-300">
+                Retrieving from Github
+              </p>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div id="step-2" class="stepper-item flex items-start gap-4 transition-all duration-300">
+            <div class="flex flex-col items-center">
+              <div class="step-dot w-3.5 h-3.5 rounded-full border-2 border-black/35 bg-white/40 transition-all duration-300 flex items-center justify-center"></div>
+              <div class="relative w-[2px] h-10 bg-black/20 mt-1.5 overflow-hidden rounded-full">
+                <div class="step-line-fill w-full h-0 bg-black"></div>
+              </div>
+            </div>
+            <div class="-mt-1">
+              <p class="step-title text-lg sm:text-xl font-normal text-black/70 transition-all duration-300">
+                Preparing to download
+              </p>
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div id="step-3" class="stepper-item flex items-start gap-4 transition-all duration-300">
+            <div class="flex flex-col items-center">
+              <div class="step-dot w-3.5 h-3.5 rounded-full border-2 border-black/35 bg-white/40 transition-all duration-300 flex items-center justify-center"></div>
+            </div>
+            <div class="-mt-1">
+              <p class="step-title text-lg sm:text-xl font-normal text-black/70 transition-all duration-300">
+                Done
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action / Fallback Buttons -->
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <button
+            id="startDownloadBtn"
+            type="button"
+            onclick="startDownloadSequence(true)"
+            class="px-6 py-2.5 rounded-full bg-black text-white text-sm font-medium hover:bg-black/85 active:scale-95 transition-all shadow-md cursor-pointer"
+          >
+            Start Download
+          </button>
+
+          <a
+            href="https://github.com/Sainam301/MicaOS---AZone/releases/download/Main/MCS2.0.apk"
+            download="MCS2.0.apk"
+            class="glass-pill px-5 py-2.5 rounded-full text-sm font-medium text-black/85 inline-flex items-center gap-2"
+          >
+            Direct APK Link
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+              <polyline points="15 3 21 3 21 9" />
+              <line x1="10" y1="14" x2="21" y2="3" />
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Right Side: Frosted Glass Panel with QR for Product Key -->
+      <div class="lg:col-span-5 flex reveal reveal-delay-2">
+        <div class="glass-panel-right w-full rounded-[2.5rem] lg:rounded-l-[3rem] lg:rounded-r-none p-8 sm:p-10 flex flex-col items-center justify-center text-center shadow-lg">
+          <h3 class="text-2xl sm:text-3xl font-bold tracking-tight text-black leading-tight mb-6">
+            QR for<br />Product Key
+          </h3>
+
+          <!-- Real Generated QR Code -->
+          <div class="p-4 bg-white rounded-2xl shadow-sm border border-black/10 mb-6">
+            <div id="qrcode" aria-label="QR Code for product key 4N7MK-Q2XCD-PTQV4-WCGSK-ZR969"></div>
+          </div>
+
+          <!-- Click-to-copy Product Key -->
+          <button
+            type="button"
+            onclick="copyProductKey()"
+            title="Click to copy product key"
+            class="group inline-flex flex-col items-center gap-1.5 cursor-pointer focus:outline-none"
+          >
+            <code
+              id="productKeyText"
+              class="font-mono text-xs sm:text-sm font-semibold tracking-wider text-black/90 bg-white/40 group-hover:bg-white/70 px-4 py-2 rounded-full border border-black/20 transition-colors"
+            >
+              4N7MK-Q2XCD-PTQV4-WCGSK-ZR969
+            </code>
+            <span class="text-[11px] font-medium text-black/55 group-hover:text-black/80 transition-colors">
+              Tap key to copy
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Minimal Footer -->
+  <footer class="bg-white py-6 px-6 text-center text-xs text-black/45">
+    MicaOS 2 Beta &bull; Built for Android &bull; Release MCS2.0.apk
+  </footer>
+
+  <!-- =========================================================
+       JAVASCRIPT: QR, Reveal Observer, Copy & Download Flow
+  ========================================================== -->
+  <script>
+    const APK_URL = 'https://github.com/Sainam301/MicaOS---AZone/releases/download/Main/MCS2.0.apk';
+    const PRODUCT_KEY = '4N7MK-Q2XCD-PTQV4-WCGSK-ZR969';
+    let isDownloading = false;
+
+    // 1. Initialize real QR code on load
+    window.addEventListener('DOMContentLoaded', () => {
+      const qrContainer = document.getElementById('qrcode');
+      if (qrContainer && typeof QRCode !== 'undefined') {
+        new QRCode(qrContainer, {
+          text: PRODUCT_KEY,
+          width: 152,
+          height: 152,
+          colorDark: '#111111',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.H,
+        });
+      }
+
+      // 2. IntersectionObserver for scroll reveal animations
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+            }
+          });
+        },
+        { threshold: 0.15 }
+      );
+
+      document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+    });
+
+    // 3. Smooth scroll to Download section and auto-trigger sequence
+    function triggerDownloadFlow() {
+      const section = document.getElementById('download');
+      if (section) {
+        section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      setTimeout(() => {
+        startDownloadSequence(false);
+      }, 650);
+    }
+
+    // 4. Interactive vertical stepper + forced APK download
+    function startDownloadSequence(forceRestart) {
+      if (isDownloading && !forceRestart) return;
+      isDownloading = true;
+
+      const iconBtn = document.getElementById('mainDownloadIconBtn');
+      const actionBtn = document.getElementById('startDownloadBtn');
+      const statusBadge = document.getElementById('downloadStatusBadge');
+
+      iconBtn.classList.add('is-downloading');
+      actionBtn.disabled = true;
+      actionBtn.textContent = 'Downloading...';
+      actionBtn.classList.add('opacity-70');
+
+      // Reset all steps
+      const steps = [0, 1, 2, 3].map((i) => document.getElementById(`step-${i}`));
+      steps.forEach((step) => {
+        const dot = step.querySelector('.step-dot');
+        const title = step.querySelector('.step-title');
+        const line = step.querySelector('.step-line-fill');
+
+        dot.classList.remove('bg-black', 'border-black', 'scale-110');
+        dot.classList.add('bg-white/40', 'border-black/35');
+        dot.innerHTML = '';
+
+        title.classList.remove('font-bold', 'text-black', 'scale-[1.02]');
+        title.classList.add('font-normal', 'text-black/70');
+
+        if (line) line.style.height = '0%';
+      });
+
+      const statusLabels = [
+        'Checking latest version...',
+        'Connecting to GitHub...',
+        'Preparing MCS2.0.apk...',
+        'Download started!',
+      ];
+
+      const activateStep = (index) => {
+        const step = steps[index];
+        const dot = step.querySelector('.step-dot');
+        const title = step.querySelector('.step-title');
+        const line = step.querySelector('.step-line-fill');
+
+        // Highlight current step
+        dot.classList.remove('bg-white/40', 'border-black/35');
+        dot.classList.add('bg-black', 'border-black', 'scale-110');
+        title.classList.remove('font-normal', 'text-black/70');
+        title.classList.add('font-bold', 'text-black');
+
+        if (statusBadge) {
+          statusBadge.textContent = statusLabels[index];
+        }
+
+        // Fill line from previous step
+        if (index > 0) {
+          const prevDot = steps[index - 1].querySelector('.step-dot');
+          prevDot.innerHTML = `
+            <svg class="w-2.5 h-2.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>`;
+          const prevLine = steps[index - 1].querySelector('.step-line-fill');
+          if (prevLine) prevLine.style.height = '100%';
+        }
+
+        // Trigger forced file download on Step 3 ("Preparing to download")
+        if (index === 2) {
+          forceFileDownload();
+        }
+
+        // Complete on Step 4 ("Done")
+        if (index === 3) {
+          dot.innerHTML = `
+            <svg class="w-2.5 h-2.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>`;
+          iconBtn.classList.remove('is-downloading');
+          actionBtn.disabled = false;
+          actionBtn.textContent = 'Download Again';
+          actionBtn.classList.remove('opacity-70');
+          isDownloading = false;
+        }
+      };
+
+      // Run step progression with realistic timing
+      activateStep(0);
+      setTimeout(() => activateStep(1), 900);
+      setTimeout(() => activateStep(2), 1900);
+      setTimeout(() => activateStep(3), 3000);
+    }
+
+    // 5. Force programmatic APK download using hidden anchor
+    function forceFileDownload() {
+      const link = document.getElementById('hiddenDownloadLink');
+      if (link) {
+        link.href = APK_URL;
+        link.click();
+      } else {
+        const tempLink = document.createElement('a');
+        tempLink.href = APK_URL;
+        tempLink.download = 'MCS2.0.apk';
+        document.body.appendChild(tempLink);
+        tempLink.click();
+        document.body.removeChild(tempLink);
+      }
+      showToast('Download started: MCS2.0.apk');
+    }
+
+    // 6. Click-to-copy Product Key (using execCommand for iFrame compatibility)
+    function copyProductKey() {
+      const tempInput = document.createElement('textarea');
+      tempInput.value = PRODUCT_KEY;
+      tempInput.style.position = 'fixed';
+      tempInput.style.opacity = '0';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied! ' + PRODUCT_KEY);
+      } catch (err) {
+        showToast('Select and copy the key manually');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    // Subtle toast feedback
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function highlightTag(name) {
+      showToast(`${name} engine included in MicaOS 2 Beta`);
+    }
+  </script>
+</body>
+</html>
