@@ -1,7 +1,7 @@
 # MicaOS---AZone
 
 # Official site
-https://sainam301.github.io/MicaOS---AZone/
+# https://sainam301.github.io/MicaOS---AZone/
 # Docs
 
 # Notice
