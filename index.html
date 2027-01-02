@@ -235,11 +235,11 @@
   <!-- Hidden anchor for forced download -->
   <a
     id="hiddenDownloadLink"
-    href="https://github.com/Sainam301/MicaOS---AZone/releases/download/Main/MicaOS2.4.apk"
-    download="MCS2.4.apk"
+    href="https://github.com/Sainam301/MicaOS---AZone/releases/download/Main/MicaOS2.5.apk"
+    download="MCS2.5.apk"
     class="hidden"
     rel="noopener noreferrer"
-  >Download MCS2.4.apk</a>
+  >Download MCS2.5.apk</a>
 
   <!-- Toast notification -->
   <div
@@ -539,7 +539,7 @@
 
           <div class="min-w-0">
             <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-black/55">Release Build</p>
-            <p class="text-lg sm:text-xl font-bold text-black leading-tight">MCS2.4.apk</p>
+            <p class="text-lg sm:text-xl font-bold text-black leading-tight">MCS2.5.apk</p>
             <p
               id="downloadStatusBadge"
               class="mt-1.5 inline-flex items-center text-xs font-medium px-3 py-0.5 rounded-full bg-white/55 border border-black/15 text-black/80 whitespace-nowrap"
@@ -563,7 +563,7 @@
               <p class="step-title text-base sm:text-lg font-normal text-black/75 leading-snug">
                 Check the latest Version
               </p>
-              <p class="text-xs font-medium text-black/55 mt-0.5">V.2.4 Beta</p>
+              <p class="text-xs font-medium text-black/55 mt-0.5">V.2.5 Beta</p>
             </div>
           </div>
 
@@ -622,8 +622,8 @@
           </button>
 
           <a
-            href="https://github.com/Sainam301/MicaOS---AZone/releases/download/Main/"
-            download="MCS2.4.apk"
+            href="https://github.com/Sainam301/MicaOS---AZone/releases/tag/Main"
+            download="MCS2.5.apk"
             class="whitespace-nowrap glass-pill px-6 py-3 rounded-full text-sm font-semibold text-black/85 inline-flex items-center gap-2"
           >
             Direct APK Link
@@ -671,14 +671,14 @@
 
   <!-- Minimal Footer -->
   <footer class="bg-white py-6 px-6 text-center text-xs text-black/45">
-    MicaOS 2 Beta &bull; Built for Android &bull; Release MCS2.4.apk
+    MicaOS 2 Beta &bull; Built for Android &bull; Release MCS2.5.apk
   </footer>
 
   <!-- =========================================================
        JAVASCRIPT: QR, Reveal Observer, Copy & Download Flow
   ========================================================== -->
   <script>
-    const APK_URL = 'https://github.com/Sainam301/MicaOS---AZone/releases/download/Main/MicaOS2.4.apk';
+    const APK_URL = 'https://github.com/Sainam301/MicaOS---AZone/releases/download/Main/MicaOS2.5.apk';
     const PRODUCT_KEY = '4N7MK-Q2XCD-PTQV4-WCGSK-ZR969';
     let isDownloading = false;
 
@@ -751,7 +751,7 @@
       const statusLabels = [
         'Checking latest version...',
         'Connecting to GitHub...',
-        'Preparing MCS2.4.apk...',
+        'Preparing MCS2.5.apk...',
         'Download started!',
       ];
 
@@ -809,12 +809,12 @@
       } else {
         const tempLink = document.createElement('a');
         tempLink.href = APK_URL;
-        tempLink.download = 'MCS2.4.apk';
+        tempLink.download = 'MCS2.5.apk';
         document.body.appendChild(tempLink);
         tempLink.click();
         document.body.removeChild(tempLink);
       }
-      showToast('Download started: MCS2.4.apk');
+      showToast('Download started: MCS2.5.apk');
     }
 
     function copyProductKey() {
